@@ -2692,7 +2692,8 @@ use_hostile_contexts() {
   make_pushed_repo
   git commit --no-gpg-sign --allow-empty -m "Pushed from elsewhere" >/dev/null
   # The remote holds the commit, but origin/main was never updated locally
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref refs/remotes/origin/main HEAD~1
 
   run -0 gh-signoff
   [[ "$output" == *"Signed off on"* ]] || return 1
@@ -2702,7 +2703,8 @@ use_hostile_contexts() {
   make_nested_repo
   add_bare_remote
   # Objects reach the remote without creating refs/remotes/origin/main
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref -d refs/remotes/origin/main
   git config branch.main.remote origin
   git config branch.main.merge refs/heads/main
 
@@ -2713,7 +2715,8 @@ use_hostile_contexts() {
 @test "signoff still catches unpushed work after refreshing a stale tracking ref" {
   make_nested_repo
   add_bare_remote
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref -d refs/remotes/origin/main
   git config branch.main.remote origin
   git config branch.main.merge refs/heads/main
   git commit --no-gpg-sign --allow-empty -m "Unpushed commit" >/dev/null
@@ -2736,7 +2739,8 @@ use_hostile_contexts() {
   git commit --no-gpg-sign --allow-empty -m "Pushed to the push remote" >/dev/null
   # The push remote holds the commit; neither tracking ref knows yet, and
   # the upstream (origin) never will
-  git push -q "$TEST_DIR/pushes.git" HEAD:main
+  git push -q pushes HEAD:main
+  git update-ref -d refs/remotes/pushes/main
   [[ "$(git for-each-ref --format='%(push)' refs/heads/main)" == "refs/remotes/pushes/main" ]] || return 1
 
   run -0 gh-signoff
@@ -2812,7 +2816,8 @@ SHIM
   make_nested_repo
   add_bare_remote
   git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/custom/*'
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref -d refs/remotes/origin/custom/main
   git config branch.main.remote origin
   git config branch.main.merge refs/heads/main
   [[ "$(git for-each-ref --format='%(push)' refs/heads/main)" == "refs/remotes/origin/custom/main" ]] || return 1
@@ -2828,7 +2833,8 @@ SHIM
 @test "--commit refreshes a stale tracking ref before refusing the commit" {
   make_nested_repo
   add_bare_remote
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref -d refs/remotes/origin/main
   git config branch.main.remote origin
   git config branch.main.merge refs/heads/main
   sha=$(git rev-parse HEAD)
@@ -2849,7 +2855,8 @@ SHIM
   git init -q --bare "$TEST_DIR/elsewhere.git"
   git remote add elsewhere "$TEST_DIR/elsewhere.git"
   git commit --no-gpg-sign --allow-empty -m "Published elsewhere" >/dev/null
-  git push -q "$TEST_DIR/elsewhere.git" HEAD:refs/heads/topic
+  git push -q elsewhere HEAD:refs/heads/topic
+  git update-ref -d refs/remotes/elsewhere/topic
   sha=$(git rev-parse HEAD)
   [[ -z "$(git branch -r --contains "$sha")" ]] || return 1
 
@@ -2862,7 +2869,8 @@ SHIM
 @test "--commit refreshes all remotes on a detached HEAD" {
   make_nested_repo
   add_bare_remote
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref -d refs/remotes/origin/main
   git checkout -q --detach
   sha=$(git rev-parse HEAD)
   [[ -z "$(git branch -r)" ]] || return 1
@@ -2883,7 +2891,8 @@ SHIM
   make_nested_repo
   add_bare_remote
   git remote add gone "$TEST_DIR/no-such-remote.git"
-  git push -q "$TEST_DIR/remote.git" HEAD:main
+  git push -q origin HEAD:main
+  git update-ref -d refs/remotes/origin/main
   git checkout -q --detach
   sha=$(git rev-parse HEAD)
 
