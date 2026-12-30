@@ -15,6 +15,10 @@ BASH_VERSIONS="3 4 5"
 # touching the commit's statuses.
 "$DIR/test" $BASH_VERSIONS
 
+echo -e "\n\033[1;35mSecrets\033[0m"
+mise exec -- gitleaks git --no-banner --redact --verbose \
+  --log-opts="--diff-merges=first-parent HEAD"
+
 # Then sign off, per Bash version and overall. No `|| true`: a swallowed signoff
 # failure leaves the commit with no statuses, which is indistinguishable from CI
 # never having run — and the usual cause, an unpushed commit, is exactly what
