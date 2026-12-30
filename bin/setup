@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -e
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise not found. Install: https://mise.jdx.dev/getting-started.html"
+  exit 1
+fi
+
+mise trust
+mise install
